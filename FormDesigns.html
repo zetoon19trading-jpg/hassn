@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تصاميم نوافذ برنامج محرر أسعار المواد - AlAmeen Price Grid</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #2c3e50;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 {
+            text-align: center;
+            color: #1a5276;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        .subtitle { text-align: center; color: #5d6d7e; margin-bottom: 30px; font-size: 1.1rem; }
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 1px solid #e1e8ed;
+        }
+        .form-header {
+            background: linear-gradient(135deg, #1a5276 0%, #2c82c9 100%);
+            color: white;
+            padding: 20px 25px;
+        }
+        .form-header h2 { font-size: 1.5rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        .form-header .badge {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .form-body { padding: 25px; }
+        .section { margin-bottom: 25px; }
+        .section:last-child { margin-bottom: 0; }
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #1a5276;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e8f0f8;
+        }
+        .section-title::before {
+            content: "";
+            width: 6px;
+            height: 22px;
+            background: #2c82c9;
+            border-radius: 3px;
+        }
+        .layout-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        .component {
+            background: #f8fafc;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            padding: 15px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .component:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .component-name { font-weight: 600; color: #2c3e50; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+        .component-name::before { content: "◆"; color: #2c82c9; font-size: 0.8rem; }
+        .component-type { font-size: 0.8rem; color: #7f8c8d; background: #e8f0f8; padding: 2px 8px; border-radius: 12px; display: inline-block; }
+        .component-props { font-size: 0.85rem; color: #5d6d7e; margin-top: 8px; }
+        .component-props span { display: block; margin: 3px 0; }
+        .menu-tree { background: #f8fafc; border-radius: 8px; padding: 15px; font-family: 'Cascadia Code', Consolas, monospace; font-size: 0.85rem; line-height: 1.8; overflow-x: auto; }
+        .menu-item { color: #2c3e50; }
+        .menu-sub { margin-right: 20px; color: #5d6d7e; }
+        .menu-icon { color: #2c82c9; margin-left: 4px; }
+        .dialog-flow { display: flex; flex-direction: column; gap: 10px; }
+        .dialog-step { background: #f8fafc; border: 1px solid #e1e8ed; border-radius: 8px; padding: 12px 15px; display: flex; align-items: center; gap: 12px; }
+        .step-num { background: #2c82c9; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.85rem; flex-shrink: 0; }
+        .step-desc { flex: 1; }
+        .step-desc strong { color: #1a5276; }
+        .controls-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .controls-table th, .controls-table td { padding: 10px 12px; text-align: right; border-bottom: 1px solid #e1e8ed; }
+        .controls-table th { background: #f0f4f8; color: #1a5276; font-weight: 600; }
+        .controls-table tr:hover td { background: #f8fafc; }
+        .code-snippet { background: #1e2d3d; color: #d4e6f1; padding: 12px 15px; border-radius: 8px; font-family: 'Cascadia Code', Consolas, monospace; font-size: 0.8rem; overflow-x: auto; margin-top: 10px; }
+        .legend { display: flex; flex-wrap: wrap; gap: 15px; margin: 20px 0; padding: 15px; background: #f0f4f8; border-radius: 8px; font-size: 0.85rem; }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-color { width: 14px; height: 14px; border-radius: 3px; }
+        @media (max-width: 768px) { .form-header h2 { font-size: 1.2rem; } .layout-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📐 تصاميم نوافذ البرنامج</h1>
+        <p class="subtitle">محرر أسعار المواد - AlAmeen Price Grid | إجمالي 12 نافذة/حوار</p>
+
+        <div class="legend">
+            <div class="legend-item"><span class="legend-color" style="background:#1a5276"></span> النافذة الرئيسية</div>
+            <div class="legend-item"><span class="legend-color" style="background:#2c82c9"></span> نوافذ التعديل والبيانات</div>
+            <div class="legend-item"><span class="legend-color" style="background:#27ae60"></span> نوافذ البحث والاختيار</div>
+            <div class="legend-item"><span class="legend-color" style="background:#e67e22"></span> حوارات التأكيد والإعدادات</div>
+            <div class="legend-item"><span class="legend-color" style="background:#8e44ad"></span> تقارير ومعاينات</div>
+        </div>
+
+        <!-- 1. MainForm -->
+        <div class="form-card" style="border-top: 4px solid #1a5276;">
+            <div class="form-header">
+                <h2>🏠 MainForm <span class="badge">النافذة الرئيسية</span></h2>
+            </div>
+            <div class="form-body">
+                <div class="section">
+                    <div class="section-title">الهيكل العام</div>
+                    <div class="component-props">
+                        <span><strong>العنوان:</strong> "إدارة أسعار المواد"</span>
+                        <span><strong>الحجم الافتراضي:</strong> 1100×700 | <strong>الحد الأدنى:</strong> 900×600</span>
+                        <span><strong>الحالة:</strong> Maximized عند البدء | قابل للتكبير</span>
+                        <span><strong>الاتجاه:</strong> RTL كامل (RightToLeft + RightToLeftLayout)</span>
+                        <span><strong>الخط:</strong> Tahoma 8.25pt (UiStyle.Font)</span>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="section-title">القائمة العلوية (MenuStrip)</div>
+                    <div class="menu-tree">
+<span class="menu-item">📁 ملف</span>
+<span class="menu-sub">├── 🗄️ اتصال قاعدة البيانات... <span class="menu-icon">[Database]</span></span>
+<span class="menu-sub">├── ──────────</span>
+<span class="menu-sub">└── 🚪 خروج</span>
+
+<span class="menu-item">📦 مواد</span>
+<span class="menu-sub">├── ✏️ تعديل الأسعار <span class="menu-icon">[New]</span></span>
+<span class="menu-sub">└── 📋 سجل التعديل <span class="menu-icon">[Search]</span></span>
+
+<span class="menu-item">🧾 فواتير</span>
+<span class="menu-sub">└── 📄 قائمة الفواتير <span class="menu-icon">[Browse]</span></span>
+
+<span class="menu-item">🔧 أدوات</span>
+<span class="menu-sub">└── ⚙️ إعدادات</span>
+<span class="menu-sub">    └── 🏷️ تعديل أسماء حقول المواد <span class="menu-icon">[Edit]</span></span>
+
+<span class="menu-item">❓ مساعدة</span>
+<span class="menu-sub">└── ℹ️ حول البرنامج <span class="menu-icon">[AppIcon]</span></span>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="section-title">منطقة المحتوى</div>
+                    <div class="layout-grid">
+                        <div class="component">
+                            <div class="component-name">welcome (Label)</div>
+                            <span class="component-type">Label - ترحيب</span>
+                            <div class="component-props">
+                                <span>Dock = Fill</span>
+                                <span>TextAlign = MiddleCenter</span>
+                                <span>النص: "اختر قاعدة الشركة من نافذة الاتصال..."</span>
+                            </div>
+                        </div>
+                        <div class="component">
+                            <div class="component-name">footer (Panel)</div>
+                            <span class="component-type">Panel - شريط الحالة</span>
+                            <div class="component-props">
+                                <span>Dock = Bottom, Height = 32</span>
+                                <span>Padding = 10,5,10,0</span>
+                            </div>
+                        </div>
+                        <div class="component">
+                            <div class="component-name">connectionStatus (Label)</div>
+                            <span class="component-type">Label - حالة الاتصال</span>
+                            <div class="component-props">
+                                <span>AutoSize = true</span>
+                                <span>النص الابتدائي: "غير متصل"</span>
+                                <span>يتغير عند الاتصال الناجح</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="section-title">التدفق الرئيسي (Flow)</div>
+                    <div class="dialog-flow">
+                        <div class="dialog-step"><div class="step-num">1</div><div class="step-desc"><strong>البدء:</strong> شاشة ترحيب تطلب الاتصال بقاعدة البيانات</div></div>
+                        <div class="dialog-step"><div class="step-num">2</div><div class="step-desc"><strong>اختيار الشركة:</strong> CompanyChooserDialog ← اختيار ملف اتصال أو إنشاء جديد</div></div>
+                        <div class="dialog-step"><div class="step-num">3</div><div class="step-desc"><strong>تسجيل الدخول:</strong> UserLoginDialog ← اسم المستخدم في الأمين</div></div>
+                        <div class="dialog-step"><div class="step-num">4</div><div class="step-desc"><strong>الجاهزية:</strong> تحديث connectionStatus + تفعيل القوائم</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. PriceEditorForm -->
+        <div class="form-card" style="border-top: 4px solid #2c82c9;">
+            <div class="form-header">
+                <h2>✏️ PriceEditorForm <span class="badge">شاشة تعديل الأسعار (الرئيسية)</span></h2>
+            </div>
+            <div class="form-body">
+                <div class="section">
+                    <div class="section-title">الهيكل العام</div>
+                    <div class="component-props">
+                        <span><strong>العنوان:</strong> "تعديل الأسعار"</span>
+                        <span><strong>الحجم:</strong> 940×720 | <strong>الحد الأدنى:</strong> 900×650</span>
+                        <span><strong>البداية:</strong> CenterScreen | قابل للتكبير</span>
+                        <span><strong>الخط:</strong> Tahoma 8.25pt | RTL كامل</span>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="section-title">التخطيط (TableLayoutPanel 3×4)</div>
+                    <div class="layout-grid">
+                        <div class="component">
+                            <div class="component-name">العمود الأيسر (180px)</div>
+                            <span class="component-type">Search Side Panel</span>
+                            <div class="component-props">
+                                <span>🔍 حقول البحث (GroupBox)</span>
+                                <span>⚙️ خيارات البحث (GroupBox)</span>
+                                <span>💱 العملة (ComboBox)</span>
+                                <span>📏 الوحدة (ComboBox)</span>
+                            </div>
+                        </div>
+                        <div class="component">
+                            <div class="component-name">العمود الأوسط (100%)</div>
+                            <span class="component-type">Criteria Panel</span>
+                            <div class="component-props">
+                                <span>📝 لوحة حقول البحث الديناميكية</span>
+                                <span>🏪 فلتر المستودع (ComboBox)</span>
+                                <span>📂 فلتر المجموعة (ComboBox)</span>
+                            </div>
+                        </div>
+                        <div class="component">
+                            <div class="component-name">العمود الأيمن (160px)</div>
+                            <span class="component-type">Display Side Panel</span>
+                            <div class="component-props">
+                                <span>👁️ حقول الإظهار (CheckedListBox)</span>
+                                <span>☑️ خيارات العرض (FlowLayoutPanel)</span>
+                                <span>🔃 الفرز (ComboBox)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="section-title">الشريط السفلي (أزرار الإجراءات)</div>
+                    <table class="controls-table">
+                        <thead><tr><th>الزر</th><th>النص</th><th>الحجم</th><th>الأيقونة</th><th>الوظيفة</th></tr></thead>
+                        <tbody>
+                            <tr><td>🔄</td><td>تحديث المواد</td><td>100×30 (Standard)</td><td>Refresh</td><td>إعادة تحميل البيانات من قاعدة البيانات</td></tr>
+                            <tr><td>✏️</td><td>تفعيل التعديل</td><td>100×30 (Standard)</td><td>Edit</td><td>تحويل الشبكة لوضع التحرير</td></tr>
+                            <tr><td>📊</td><td>تعديل جماعي</td><td>100×30 (Standard)</td><td>Bulk</td><td>فتح حوار التعديل الجماعي</td></tr>
+                            <tr><td>💾</td><td>معاينة وحفظ</td><td>100×30 (Standard)</td><td>Save</td><td>مراجعة التغييرات وحفظها</td></tr>
+                            <tr><td>🔍</td><td>بحث</td><td>80×28 (Small)</td><td>Search</td><td>تطبيق فلاتر البحث</td></tr>
+                            <tr><td>🚪</td><td>إغلاق</td><td>100×30 (Standard)</td><td>Cancel</td><td>إغلاق النموذج</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="section">
+                    <div class="section-title">الشبكة الرئيسية (DataGridView)</div>
+                    <div class="component-props">
+                        <span><strong>Dock = Fill</strong> (تمتد على 3 أعمدة)</span>
+                        <span>AutoSizeColumnsMode = Fill | SelectionMode = CellSelect | MultiSelect = true</span>
+                        <span>RowHeadersWidth = 46 | RowHeight = 22 | ColumnHeadersHeight = 24</span>
+                        <span>لون التحديد: ذهبي (#FFDA70) مع نص أسود</span>
+                        <span>دعم تنسيق العملة: CellFormatting + CellParsing</span>
+                        <span>الأعمدة: كود، اسم، وحدة، أسعار (جملة/مفرق/تاجر/مستهلك)...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. InvoiceListForm -->
+        <div class="form-card" style="border-top: 4px solid #2c82c9;">
+            <div class="form-header">
+                <h2>📄 InvoiceListForm <span class="badge">قائمة الفواتير</span></h2>
+            </div>
+            <div class="form-body">
+                <div class="section">
+                    <div class="section-title">الهيكل العام</div>
+                    <div class="component-props">
+                        <span><strong>العنوان:</strong> "قائمة الفواتير"</span>
+                        <span><strong>الحجم:</strong> 1120×720 | <strong>الحد الأدنى:</strong> 900×580</span>
+                        <span><strong>الخط:</strong> Tahoma 9.5pt (أكبر قليلاً للقراءة)</span>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="section-title">منطقة الفلاتر (أعلى)</div>
+                    <div class="layout-grid">
+                        <div class="component"><div class="component-name">نوع الفاتورة</div><span class="component-type">ComboBox</span><div class="component-props"><span>مصدر: fnGetBillsTypesList</span><span>يتضمن "كل الأنواع"</span></div></div>
+                        <div class="component"><div class="component-name">من تاريخ / إلى تاريخ</div><span class="component-type">DateTimePicker ×2</span><div class="component-props"><span>Format: yyyy-MM-dd</span><span>افتراضي: أول السنة → اليوم</span></div></div>
+                        <div class="component"><div class="component-name">بحث نصي</div><span class="component-type">TextBox</span><div class="component-props"><span>Width: 230</span><span>Enter = بحث</span></div></div>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="section-title">أزرار الإجراءات (يمين الأسفل)</div>
+                    <table class="controls-table">
+                        <thead><tr><th>الزر</th><th>النص</th><th>الحجم</th><th>الأيقونة</th><th>الوظيفة</th></tr></thead>
+                        <tbody>
+                            <tr><td>🔍</td><td>بحث</td><td>80×28 (Small)</td><td>Search</td><td>تنفيذ استعلام الفواتير</td></tr>
+                            <tr><td>👁️</td><td>تفاصيل</td><td>92×30 (Standard)</td><td>Browse</td><td>فتح InvoiceViewDialog</td></tr>
+                            <tr><td>🗑️</td><td>حذف الفاتورة</td><td>112×30 (Standard)</td><td>Delete</td><td>حذف مع إلغاء الترحيل</td></tr>
+                            <tr><td>🚪</td><td>إغلاق</td><td>80×28 (Small)</td><td>Cancel</td><td>إغلاق</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="section">
+                    <div class="section-title">الشبكة (DataGridView)</div>
+                    <div class="component-props">
+                        <span>FullRowSelect | ReadOnly | AutoGenerateColumns</span>
+                        <span>الأعمدة: رقم، تاريخ، نوع، عميل، مستودع، إجمالي، عملة، مرحّلة، بيان</span>
+                        <span>أعمدة مخفية: BillGuid, TypeGuid, PayType, CanDelete</span>
+                        <span>الشريط السفلي: حالة + عدد الفواتير + قاعدة + مستخدم</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. InvoiceViewDialog -->
+        <div class="form-card" style="border-top: 4px solid #8e44ad;">
+            <div class="form-header">
+                <h2>👁️ InvoiceViewDialog <span class="badge">معاينة الفاتورة (للقراءة فقط)</span></h2>
+            </div>
+            <div class="form-body">
+                <div class="section">
+                    <div class="section-title">الهيكل (TableLayoutPanel 1×4)</div>
+                    <div class="dialog-flow">
+                        <div class="dialog-step"><div class="step-num">1</div><div class="step-desc"><strong>الشريط العلوي:</strong> أزرق داكن، عنوان "سجل تعديل الأسعار — الشركة" + نوع ورقم الفاتورة + حالة الترحيل</div></div>
+                        <div class="dialog-step"><div class="step-num">2</div><div class="step-desc"><strong>رأس الفاتورة:</strong> شبكة 6×3 حقول (عميل، حساب، تاريخ، مستودع، عملة، تعادل، دفع، دفعة أولى، بيان)</div></div>
+                        <div class="dialog-step"><div class="step-num">3</div><div class="step-desc"><strong>البنود (DataGridView):</strong> #، كود، اسم، كميات (3 وحدات)، وحدة، إفرادي، إجمالي، حسم، إضافات، ضريبة، مستودع القلم، بيان</div></div>
+                        <div class="dialog-step"><div class="step-num">4</div><div class="step-desc"><strong>الملخص السفلي:</strong> يسار: عدد الأقلام + عملة + حالة | يمين: لوحة زرقاء "الإجمالي" بخط كبير</div></div>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="section-title">زر الإغلاق</div>
+                    <div class="component-props">
+                        <span>نص: "إغلاق" | الحجم: قياسي 100×30 | أيقونة: Cancel | DialogResult.Cancel</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. MaterialHistoryForm -->
+        <div class="form-card" style="border-top: 4px solid #27ae60;">
+            <div class="form-header">
+                <h2>📋 MaterialHistoryForm <span class="badge">سجل تعديل المواد</span></h2>
+            </div>
+            <div class="form-body">
+                <div class="section">
+                    <div class="section-title">الهيكل العام</div>
+                    <div class="component-props">
+                        <span><strong>العنوان:</strong> "سجل تعديل المواد"</span>
+                        <span><strong>الحجم:</strong> 1030×720 | <strong>الحد الأدنى:</strong> 900×580</span>
+                        <span><strong>التخطيط:</strong> TableLayoutPanel 3 صفوف (فلاتر 190px، شبكة 100%، أزرار 70px)</span>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="section-title">منطقة الفلاتر (4 أعمدة في RTL)</div>
+                    <table class="controls-table">
+                        <thead><tr><th>العمود (RTL)</th><th>المحتوى</th><th>التفاصيل</th></tr></thead>
+                        <tbody>
+                            <tr><td>1 (112px)</td><td>📋 أوامر</td><td>معاينة، طباعة، تصدير (معطلة حتى البحث)</td></tr>
+                            <tr><td>2 (40%)</td><td>🔍 البحث عن المادة</td><td>كود، اسم، مجموعة + أزرار بحث/مسح</td></tr>
+                            <tr><td>3 (25%)</td><td>📅 الفترة والسعر</td><td>من/إلى تاريخ، مستوى السعر (ComboBox 18 خيار)</td></tr>
+                            <tr><td>4 (22%)</td><td>⚙️ خيارات التقرير</td><td>مصادر: "سجل تعديل الأسعار" | خيارات: إظهار مستخدم/بيان/تفاصيل سعر</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="section">
+                    <div class="section-title">أزرار الأوامر (GroupBox يمين)</div>
+                    <table class="controls-table">
+                        <thead><tr><th>الزر</th><th>النص</th><th>الحجم</th><th>الأيقونة</th><th>الحالة الابتدائية</th></tr></thead>
+                        <tbody>
+                            <tr><td>👁️</td><td>معاينة</td><td>100×28</td><td>Search</td><td>Disabled</td></tr>
+                            <tr><td>🖨️</td><td>طباعة</td><td>92×28</td><td>Browse</td><td>Disabled</td></tr>
+                            <tr><td>📤</td><td>تصدير</td><td>92×28</td><td>Save</td><td>Disabled</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="section">
+                    <div class="section-title">الشبكة + أزرار أسفل</div>
+                    <div class="component-props">
+                        <span>DataGridView: FullRowSelect | WrapMode | AutoSizeRows</span>
+                        <span>أعمدة: وقت، كود، اسم، مستخدم، بيان، تفاصيل السعر</span>
+                        <span>إظهار/إخفاء أعمدة عبر CheckBoxes</span>
+                        <span>الشريط السفلي: بحث (Standard) + إغلاق (Small)</span>
+                        <span>التصدير: CSV مع ترميز UTF-8+BOM</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. MaterialHistoryReportForm -->
+        <div class="form-card" style="border-top: 4px solid #8e44ad;">
+            <div class="form-header">
+                <h2>📊 MaterialHistoryReportForm <span class="badge">تقرير/معاينة سجل التعديل</span></h2>
+            </div>
+            <div class="form-body">
+                <div class="section">
+                    <div class="section-title">الهيكل (Maximized افتراضياً)</div>
+                    <div class="dialog-flow">
+                        <div class="dialog-step"><div class="step-num">1</div><div class="step-desc"><strong>شريط العنوان:</strong> أزرق (#0070C0) "سجل تعديل الأسعار — الشركة"</div></div>
+                        <div class="dialog-step"><div class="step-num">2</div><div class="step-desc"><strong>تفاصيل التقرير:</strong> خلفية رمادية فاتحة، نص RTL بالتفاصيل (مادة، مجموعة، مستوى، فترة)</div></div>
+                        <div class="dialog-step"><div class="step-num">3</div><div class="step-desc"><strong>الشبكة:</strong> نفس أعمدة MaterialHistoryForm مع Fill للتفاصيل</div></div>
+                        <div class="dialog-step"><div class="step-num">4</div><div class="step-desc"><strong>الأسفل:</strong> عدد العمليات (يمين) + زر إغلاق (يسار، عرض ثابت 100px)</div></div>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="section-title">طباعة (ShowPrintPreview)</div>
+                    <div class="component-props">
+                        <span>Landscape | هوامش الصفحة</span>
+                        <span>عنوان مركزي + تفاصيل التقرير + خط فاصل</span>
+                        <span>كل صف: وقت | كود | اسم | مستخدم → سطر بيان → سطر تفاصيل سعر</span>
+                        <span>فصل الصفوف بخط رمادي فاتح | ترقيم الصفحات تلقائي</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. FieldCaptionSettingsForm -->
+        <div class="form-card" style="border-top: 4px solid #e67e22;">
+            <div class="form-header">
+                <h2>🏷️ FieldCaptionSettingsForm <span class="badge">إعدادات أسماء حقول المواد</span></h2>
+            </div>
+            <div class="form-body">
+                <div class="section">
+                    <div class="section-title">الهيكل العام</div>
+                    <div class="component-props">
+                        <span><strong>العنوان:</strong> "إعدادات — أسماء حقول المواد — [اسم الشركة]"</span>
+                        <span><strong>الحجم:</strong> 760×560 | <strong>الحد الأدنى:</strong> 620×440</span>
+                        <span><strong>CenterParent | RTL</strong></span>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="section-title">الشبكة (DataGridView)</div>
+                    <div class="component-props">
+                        <span>3 أعمدة: الحقل (ReadOnly، 80%) | الاسم (قابلة للتعديل، 95%) | الوصف (ReadOnly، 105%)</span>
+                        <span>47 حقل بطاقة + 18 حقل سعر = 65 صف</span>
+                        <span>رأس العمود: أزرق فاتح | صفوف بالتناوب: أزرق باهت</span>
+                        <span>OwnerDraw للـ RTL الصحيح</span>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="section-title">الأزرار (FlowLayoutPanel RTL)</div>
+                    <table class="controls-table">
+                        <thead><tr><th>الزر</th><th>النص</th><th>الحجم</th><th>الوظيفة</th></tr></thead>
+                        <tbody>
+                            <tr><td>💾</td><td>موافق</td><td>96×32 (Dialog)</td><td>حفظ + إغلاق (AcceptButton)</td></tr>
+                            <tr><td>✅</td><td>تطبيق</td><td>96×32 (Dialog)</td><td>حفظ دون إغلاق</td></tr>
+                            <tr><td>🔄</td><td>استعادة الافتراضي</td><td>100×30 (Standard)</td><td>إعادة الأسماء الافتراضية</td></tr>
+                            <tr><td>🚪</td><td>إلغاء</td><td>96×32 (Dialog)</td><td>إغلاق دون حفظ (CancelButton)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="section">
+                    <div class="section-title">الحفظ</div>
+                    <div class="component-props">
+                        <span>ملف XML في: %LocalAppData%\AlAmeenPriceGrid\Settings\field-captions-{hash}.xml</span>
+                        <span>المفتاح: SHA256(Server|Database)</span>
+                        <span>حفظ ذري: كتابة لـ .tmp ثم File.Replace</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. CompanyChooserDialog -->
+        <div class="form-card" style="border-top: 4px solid #1a5276;">
+            <div class="form-header">
+                <h2>📁 CompanyChooserDialog <span class="badge">اختيار ملف الاتصال</span></h2>
+            </div>
+            <div class="form-body">
+                <div class="section">
+                    <div class="section-title">الهيكل (760×480 FixedDialog)</div>
+                    <div class="dialog-flow">
+                        <div class="dialog-step"><div class="step-num">1</div><div class="step-desc"><strong>اليسار (165px):</strong> أوامر عمودية: موافق، استعراض، جديد، أدوات ▾، إلغاء</div></div>
+                        <div class="dialog-step"><div class="step-num">2</div><div class="step-desc"><strong>اليمين الأعلى:</strong> قائمة الشركات (ListBox) + وصف "اختر الملف..."</div></div>
+                        <div class="dialog-step"><div class="step-num">3</div><div class="step-desc"><strong>الأسفل (124px):</strong> GroupBox "معلومات الملف" يعرض: المسار، القاعدة، السيرفر، مكان الحفظ</div></div>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="section-title">الأزرار الرئيسية (146×42 - Large)</div>
+                    <table class="controls-table">
+                        <thead><tr><th>الزر</th><th>النص</th><th>الأيقونة</th><th>الوظيفة</th></tr></thead>
+                        <tbody>
+                            <tr><td>✅</td><td>موافق</td><td>Accept</td><td>اختيار الشركة المحددة</td></tr>
+                            <tr><td>📂</td><td>استعراض…</td><td>Browse</td><td>تغيير مجلد الحفظ</td></tr>
+                            <tr><td>➕</td><td>جديد…</td><td>New</td><td>إضافة اتصال جديد (ConnectionDialog)</td></tr>
+                            <tr><td>🔧</td><td>أدوات ▾</td><td>Tools</td><td>قائمة: استيراد SDF، حذف، مجلد المستندات</td></tr>
+                            <tr><td>🚪</td><td>إلغاء الأمر</td><td>Cancel</td><td>DialogResult.Cancel</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 9. ConnectionDialog -->
+        <div class="form-card" style="border-top: 4px solid #e67e22;">
+            <div class="form-header">
+                <h2>🔗 ConnectionDialog <span class="badge">إعداد اتصال جديد</span></h2>
+            </div>
+            <div class="form-body">
+                <div class="section">
+                    <div class="section-title">الهيكل (650×380 FixedDialog)</div>
+                    <div class="component-props">
+                        <span>TableLayoutPanel 2×8 حقول: اسم الشركة، سيرفر، قاعدة، مصادقة Windows، مستخدم SQL، باسوورد، تلميح</span>
+                        <span>سيرفر وقاعدة: ComboBox مع AutoComplete + اكتشاف تلقائي</span>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="section-title">أزرار الأسفل (FlowLayoutPanel RTL)</div>
+                    <table class="controls-table">
+                        <thead><tr><th>الزر</th><th>النص</th><th>الحجم</th><th>الأيقونة</th><th>الوظيفة</th></tr></thead>
+                        <tbody>
+                            <tr><td>✅</td><td>حفظ</td><td>96×32 (Dialog)</td><td>Accept</td><td>اختبار الاتصال + حفظ (AcceptButton)</td></tr>
+                            <tr><td>🗄️</td><td>عرض قواعد البيانات</td><td>100×30 (Standard)</td><td>Database</td><td>ملء ComboBox القواعد من السيرفر</td></tr>
+                            <tr><td>🔍</td><td>بحث عن الخوادم</td><td>100×30 (Standard)</td><td>Search</td><td>اكتشاف السيرفرات على الشبكة</td></tr>
+                            <tr><td>🚪</td><td>إلغاء</td><td>96×32 (Dialog)</td><td>Cancel</td><td>إغلاق (CancelButton)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 10. UserLoginDialog -->
+        <div class="form-card" style="border-top: 4px solid #e67e22;">
+            <div class="form-header">
+                <h2>👤 UserLoginDialog <span class="badge">تسجيل دخول مستخدم الأمين</span></h2>
+            </div>
+            <div class="form-body">
+                <div class="section">
+                    <div class="section-title">بسيط (TableLayoutPanel 2×3)</div>
+                    <div class="component-props">
+                        <span>عنوان: "أدخل اسم الدخول المسجل في الأمين:"</span>
+                        <span>حقل واحد: اسم المستخدم (TextBox، Dock=Fill)</span>
+                        <span>أزرار: موافق (96×32 Dialog, Accept) + إلغاء (96×32 Dialog, Cancel)</span>
+                        <span>أيقونات: Accept / Cancel | Enter = موافق</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 11. HistoryLookupDialog -->
+        <div class="form-card" style="border-top: 4px solid #27ae60;">
+            <div class="form-header">
+                <h2>🔍 HistoryLookupDialog <span class="badge">اختيار مادة / مجموعة</span></h2>
+            </div>
+            <div class="form-body">
+                <div class="section">
+                    <div class="section-title">الهيكل (720×500، Min 580×380)</div>
+                    <div class="dialog-flow">
+                        <div class="dialog-step"><div class="step-num">1</div><div class="step-desc"><strong>العنوان:</strong> "اختيار مادة" أو "اختيار مجموعة"</div></div>
+                        <div class="dialog-step"><div class="step-num">2</div><div class="step-desc"><strong>الشريط العلوي:</strong> زر بحث (Standard) + حقل بحث (Dock=Fill، Enter=بحث)</div></div>
+                        <div class="dialog-step"><div class="step-num">3</div><div class="step-desc"><strong>الشبكة (Fill):</strong> Material: كود، اسم، مجموعة، GroupId | Group: كود، اسم | مخفي: Id، GroupId</div></div>
+                        <div class="dialog-step"><div class="step-num">4</div><div class="step-desc"><strong>الأسفل:</strong> اختيار (Standard, Accept) + إلغاء (Dialog, Cancel) | DoubleClick = اختيار</div></div>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="section-title">الاستعلام</div>
+                    <div class="component-props">
+                        <span>مادة: TOP 500 من mt000 مع LEFT JOIN gr000 | فلتر: كود/اسم LIKE %q% + GroupId اختياري</span>
+                        <span>مجموعة: من gr000 | فلتر: كود/اسم LIKE %q%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 12. BulkAdjustDialog -->
+        <div class="form-card" style="border-top: 4px solid #e67e22;">
+            <div class="form-header">
+                <h2>📊 BulkAdjustDialog <span class="badge">تعديل جماعي للأسعار</span></h2>
+            </div>
+            <div class="form-body">
+                <div class="section">
+                    <div class="section-title">الهيكل (380×210 FixedDialog)</div>
+                    <div class="component-props">
+                        <span>العنوان: "تعديل جماعي — [اسم حقل السعر]"</span>
+                        <span>FlowLayoutPanel عمودي: Label توضيحي + RadioButton "نسبة مئوية" (افتراضي) + RadioButton "مبلغ ثابت" + NumericUpDown (2 خانة، ±1B)</span>
+                        <span>أزرار: تطبيق (Dialog, OK, Accept أيقونة) + إلغاء (Dialog, Cancel، Cancel أيقونة)</span>
+                        <span>النتيجة: IsPercent (bool) + Amount (decimal)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 13. AboutDialog -->
+        <div class="form-card" style="border-top: 4px solid #8e44ad;">
+            <div class="form-header">
+                <h2>ℹ️ AboutDialog <span class="badge">حول البرنامج</span></h2>
+            </div>
+            <div class="form-body">
+                <div class="section">
+                    <div class="section-title">بسيط (390×150 FixedDialog)</div>
+                    <div class="dialog-flow">
+                        <div class="dialog-step"><div class="step-num">1</div><div class="step-desc"><strong>TableLayoutPanel 2×2:</strong> يسار: PictureBox (72px، أيقونة التطبيق) | يمين: Label متعدد الأسطر</div></div>
+                        <div class="dialog-step"><div class="step-num">2</div><div class="step-desc"><strong>النص:</strong> "محرر أسعار المواد\nتطوير: حسن شاكر\nالإصدار: [ProductVersion]"</div></div>
+                        <div class="dialog-step"><div class="step-num">3</div><div class="step-desc"><strong>الأسفل:</strong> زر "موافق" (88×30، Accept أيقونة، Anchor=None، Accept/Cancel Button)</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr style="margin: 40px 0; border-color: #e1e8ed;">
+        <div style="text-align: center; color: #7f8c8d; font-size: 0.9rem;">
+            <p>📐 تم إنشاء هذا المستند تلقائياً من تحليل الكود المصدري</p>
+            <p>برنامج <strong>AlAmeen Price Grid</strong> — محرر أسعار المواد لقاعدة الأمين</p>
+            <p>تطوير: حسن شاكر | التقنيات: .NET Framework 4.8، WinForms، SQL Server</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>AlAmeenPriceGrid</AssemblyName>
+    <RootNamespace>AlAmeenPriceGrid</RootNamespace>
+    <ApplicationIcon>AppIcon.ico</ApplicationIcon>
+    <AssemblyTitle>محرر أسعار المواد</AssemblyTitle>
+    <Company>حسن شاكر</Company>
+    <Product>محرر أسعار المواد</Product>
+    <!-- Explicit sources and entry point: immune to Directory.Build.props or tooling that changes default item globbing. -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <StartupObject>AlAmeenPriceGrid.Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="ConnectionProfiles.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="AppIcon.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Security" />
+    <Reference Include="System.Data" />
+  </ItemGroup>
+</Project>
